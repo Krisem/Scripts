@@ -1,3 +1,4 @@
+import os
 import tweepy
 import json
 import time
@@ -5,11 +6,14 @@ import time
 
 logstring = time.strftime("%H:%M:%S - %d-%m-%Y |---| ")
 
-# Authentication details. To  obtain these visit dev.twitter.com
-consumer_key = 'ygm0W4GzdQIHLh2pHAxpvQ7lv'
-consumer_secret = '7mSidWqdM2H1q47QcBXLEISLY3piykWdvC9ShyidQjONAWoUTK'
-access_token = '3360058211-m0nkx4Enw9J0tDi5FPEhfzc9z1fChbyxvETfLgX'
-access_token_secret = 'oP64ioPWHgOJezVqLD8aekTI6SbHhaJSDSiJGz7jDINQV'
+# Authentication details. To obtain these visit dev.twitter.com
+# Set these as environment variables before running:
+#   TWITTER_CONSUMER_KEY, TWITTER_CONSUMER_SECRET,
+#   TWITTER_ACCESS_TOKEN, TWITTER_ACCESS_TOKEN_SECRET
+consumer_key = os.environ['TWITTER_CONSUMER_KEY']
+consumer_secret = os.environ['TWITTER_CONSUMER_SECRET']
+access_token = os.environ['TWITTER_ACCESS_TOKEN']
+access_token_secret = os.environ['TWITTER_ACCESS_TOKEN_SECRET']
 
 # This is the listener, resposible for receiving data
 class StdOutListener(tweepy.StreamListener):
