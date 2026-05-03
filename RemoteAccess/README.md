@@ -72,6 +72,61 @@ From inside Claude Code, run PowerShell commands on the Windows PC with:
 ssh kspc 'Get-Process | Sort-Object CPU -Descending | Select-Object -First 5'
 ```
 
+## Adding another device
+
+Any Mac, Linux, or other machine can be added the same way. Each device gets
+its own SSH key; all keys are appended to `administrators_authorized_keys` on
+Windows. Removing a device later means deleting its line from that file.
+
+### macOS
+
+```bash
+brew install --cask tailscale            # then sign in to the same tailnet
+mkdir -p ~/.ssh && chmod 700 ~/.ssh
+ssh-keygen -t ed25519 -f ~/.ssh/id_ed25519 -N "" -C "macbook-to-kspc"
+cat ~/.ssh/id_ed25519.pub                # copy this line
+
+cat >> ~/.ssh/config <<'EOF'
+Host kspc
+    HostName <windows-tailscale-ip>
+    User <windows-username>
+    IdentityFile ~/.ssh/id_ed25519
+    IdentitiesOnly yes
+EOF
+chmod 600 ~/.ssh/config
+```
+
+Optionally install Claude Code:
+
+```bash
+brew install node                        # if Node.js isn't already installed
+npm install -g @anthropic-ai/claude-code
+```
+
+### Linux
+
+Same as macOS but install Tailscale via `curl -fsSL https://tailscale.com/install.sh | sh`
+and OpenSSH client via the distro package manager (typically already present).
+
+### Append the new key on Windows
+
+In admin PowerShell — note `Add-Content`, **not** `Set-Content`, so existing
+keys are preserved:
+
+```powershell
+$key = '<paste public key from the new device>'
+$path = 'C:\ProgramData\ssh\administrators_authorized_keys'
+Add-Content -Path $path -Value $key -Encoding UTF8
+icacls $path /inheritance:r /grant "Administrators:F" /grant "SYSTEM:F"
+Get-Content $path                        # should now show one line per device
+```
+
+Test from the new device:
+
+```bash
+ssh kspc whoami                          # expect: <hostname>\<username>
+```
+
 ## Troubleshooting
 
 - **`Permission denied (publickey)`**: confirm the public key in
